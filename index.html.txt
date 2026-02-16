@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clicker do Real 💰</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --text:#e8eefc;
+      --muted:#a7b7d6;
+      --accent:#4da3ff;
+      --accent2:#47d18c;
+      --danger:#ff5d5d;
+      --gold:#f2c14e;
+      --border: rgba(255,255,255,.10);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 15% 10%, rgba(77,163,255,.22), transparent 55%),
+        radial-gradient(900px 600px at 90% 90%, rgba(71,209,140,.16), transparent 55%),
+        var(--bg);
+      padding:22px;
+    }
+
+    .app{
+      width:min(1020px, 96vw);
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius:22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    header{
+      padding:18px 18px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+    .title h1{ margin:0; font-size:18px; letter-spacing:.2px; }
+    .title p{ margin:6px 0 0; font-size:13px; color:var(--muted); line-height:1.35; }
+    .chip{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .tabs{
+      display:flex;
+      gap:10px;
+      padding:12px 18px 0;
+      flex-wrap:wrap;
+    }
+    .tab{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      cursor:pointer;
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:.2px;
+      user-select:none;
+    }
+    .tab.active{
+      color:var(--text);
+      border-color: rgba(77,163,255,.35);
+      background: rgba(77,163,255,.14);
+    }
+
+    main{
+      padding:14px 18px 18px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 900px){ main{ grid-template-columns: 1fr; } }
+
+    .panel{
+      border:1px solid var(--border);
+      border-radius:18px;
+      background: rgba(0,0,0,.18);
+      padding:14px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .stat{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+    }
+    .label{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .value{ font-size:20px; font-weight:800; letter-spacing:.2px; }
+
+    .click-area{ display:grid; gap:10px; }
+    .big-btn{
+      width:100%;
+      padding:18px 14px;
+      border-radius:18px;
+      border:1px solid rgba(77,163,255,.40);
+      background: linear-gradient(180deg, rgba(77,163,255,.28), rgba(77,163,255,.12));
+      color:var(--text);
+      font-size:18px;
+      font-weight:900;
+      cursor:pointer;
+      transition: transform .06s ease, filter .18s ease;
+      user-select:none;
+    }
+    .big-btn:hover{ filter: brightness(1.08); }
+    .big-btn:active{ transform: scale(.99); }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      flex:1;
+      min-width:180px;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      font-weight:750;
+      cursor:pointer;
+      transition: filter .18s ease, transform .06s ease;
+    }
+    .btn:hover{ filter: brightness(1.08); }
+    .btn:active{ transform: scale(.99); }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; filter:none; transform:none; }
+
+    .btn.upgrade{
+      border-color: rgba(71,209,140,.38);
+      background: linear-gradient(180deg, rgba(71,209,140,.18), rgba(71,209,140,.08));
+    }
+    .btn.prestige{
+      border-color: rgba(242,193,78,.40);
+      background: linear-gradient(180deg, rgba(242,193,78,.16), rgba(242,193,78,.06));
+    }
+    .btn.sell, .btn.reset{
+      border-color: rgba(255,93,93,.35);
+      background: linear-gradient(180deg, rgba(255,93,93,.14), rgba(255,93,93,.06));
+    }
+    .btn.bank{
+      border-color: rgba(77,163,255,.35);
+      background: linear-gradient(180deg, rgba(77,163,255,.16), rgba(77,163,255,.06));
+    }
+    .btn.tax{
+      border-color: rgba(242,193,78,.40);
+      background: linear-gradient(180deg, rgba(242,193,78,.16), rgba(242,193,78,.06));
+    }
+
+    .hint{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.03);
+      font-size:13px;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-height:46px;
+    }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      white-space:nowrap;
+    }
+    .pill.ok{ border-color: rgba(71,209,140,.35); color: var(--accent2); }
+    .pill.bad{ border-color: rgba(255,93,93,.35); color: var(--danger); }
+    .pill.gold{ border-color: rgba(242,193,78,.40); color: var(--gold); }
+
+    .side h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color:var(--muted);
+      font-weight:800;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+    .side .box{
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+      display:grid;
+      gap:10px;
+    }
+    .mini{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .mini b{ color:var(--text); }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+      display:grid;
+      gap:10px;
+    }
+    .card-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .card h3{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .card p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .tag{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.14);
+      color: var(--text);
+      outline:none;
+      font-weight:700;
+    }
+    .input::placeholder{ color: rgba(167,183,214,.7); }
+
+    .float{
+      position:fixed;
+      pointer-events:none;
+      font-weight:900;
+      animation: up 650ms ease-out forwards;
+      text-shadow: 0 14px 34px rgba(0,0,0,.45);
+      color: var(--text);
+    }
+    .float.tick{
+      animation: upSoft 900ms ease-out forwards;
+      color: var(--accent2);
+      opacity: .95;
+    }
+    .float.juros{
+      animation: upSoft 1100ms ease-out forwards;
+      color: var(--accent);
+      opacity: .98;
+    }
+    .float.tax{
+      animation: upSoft 1100ms ease-out forwards;
+      color: var(--gold);
+      opacity: .98;
+    }
+    .float.taxbad{
+      animation: upSoft 1100ms ease-out forwards;
+      color: var(--danger);
+      opacity: .98;
+    }
+    @keyframes up{
+      from{ transform: translateY(0); opacity:1; }
+      to{ transform: translateY(-44px); opacity:0; }
+    }
+    @keyframes upSoft{
+      from{ transform: translateY(0); opacity:0.95; }
+      to{ transform: translateY(-56px); opacity:0; }
+    }
+
+    footer{
+      padding:12px 18px 16px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.14);
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .hidden{ display:none; }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <h1>Clicker do Real 💰</h1>
+        <p>Clique, compre empresas (R$/s), invista (1%/5min), e pague impostos (com opção de sonegar 😈).</p>
+      </div>
+      <div class="chip">v9 • impostos</div>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active" id="tabClick">CLIQUE</div>
+      <div class="tab" id="tabEmpresas">EMPRESAS</div>
+      <div class="tab" id="tabInvest">INVESTIMENTOS</div>
+      <div class="tab" id="tabImpostos">IMPOSTOS</div>
+    </div>
+
+    <main>
+      <!-- Painel principal -->
+      <section class="panel">
+
+        <!-- ABA: CLIQUE -->
+        <div id="viewClick">
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Dinheiro</div>
+              <div class="value" id="money">R$ 0</div>
+            </div>
+            <div class="stat">
+              <div class="label">Ganho por clique</div>
+              <div class="value" id="earnPerClick">R$ 1</div>
+            </div>
+            <div class="stat">
+              <div class="label">Renda por segundo</div>
+              <div class="value" id="earnPerSec">R$ 0/s</div>
+            </div>
+            <div class="stat">
+              <div class="label">Cliques</div>
+              <div class="value" id="clicks">0</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Prestígio</div>
+              <div class="value" id="prestigeLevel">0</div>
+            </div>
+            <div class="stat">
+              <div class="label">Bônus permanente</div>
+              <div class="value" id="prestigeBonus">x1.00</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Tempo jogado</div>
+              <div class="value" id="timePlayed">00:00:00</div>
+            </div>
+            <div class="stat">
+              <div class="label">Total ganho na vida</div>
+              <div class="value" id="lifetimeEarned">R$ 0</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">Upgrades (clique)</div>
+              <div class="value" id="upgrades">0</div>
+            </div>
+            <div class="stat">
+              <div class="label">Máx. base por clique</div>
+              <div class="value" id="maxClick">R$ 2.000</div>
+            </div>
+          </div>
+
+          <div class="click-area">
+            <button class="big-btn" id="clickBtn">CLICAR (+R$ 1)</button>
+
+            <div class="row">
+              <button class="btn upgrade" id="upgradeBtn" disabled>Comprar Upgrade</button>
+              <button class="btn prestige" id="prestigeBtn" disabled>Prestígio</button>
+              <button class="btn reset" id="resetBtn">Resetar jogo</button>
+            </div>
+
+            <div class="hint">
+              <span id="msgText">Junte dinheiro para comprar o próximo upgrade.</span>
+              <span class="pill bad" id="statusPill">Sem grana</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA: EMPRESAS -->
+        <div id="viewEmpresas" class="hidden">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3>Mercearia 🏪</h3>
+                <p>
+                  Compre uma mercearia para ganhar dinheiro automaticamente.
+                  <br>
+                  Base: <b>R$ 3/s</b> • Máximo: <b>R$ 10/s</b>
+                </p>
+              </div>
+              <div class="tag" id="merceariaTag">Não comprada</div>
+            </div>
+
+            <div class="stats" style="margin:0;">
+              <div class="stat">
+                <div class="label">Custo da mercearia</div>
+                <div class="value" id="merceariaBuyCost">R$ 2.000</div>
+              </div>
+              <div class="stat">
+                <div class="label">Geração atual</div>
+                <div class="value" id="merceariaIncome">R$ 0/s</div>
+              </div>
+              <div class="stat">
+                <div class="label">Upgrade</div>
+                <div class="value" id="merceariaUpgradeInfo">—</div>
+              </div>
+              <div class="stat">
+                <div class="label">Custo do upgrade</div>
+                <div class="value" id="merceariaUpgradeCost">—</div>
+              </div>
+              <div class="stat">
+                <div class="label">Investido na mercearia</div>
+                <div class="value" id="merceariaInvested">R$ 0</div>
+              </div>
+              <div class="stat">
+                <div class="label">Venda (50% retorno)</div>
+                <div class="value" id="merceariaSellValue">R$ 0</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn upgrade" id="buyMerceariaBtn">Comprar Mercearia (R$ 2.000)</button>
+              <button class="btn upgrade" id="upgradeMerceariaBtn" disabled>Upgrade (—)</button>
+              <button class="btn sell" id="sellMerceariaBtn" disabled>Vender (—)</button>
+            </div>
+
+            <div class="hint">
+              <span id="empresaMsg">Compre a mercearia para começar a ganhar R$ por segundo.</span>
+              <span class="pill bad" id="empresaPill">Bloqueado</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA: INVESTIMENTOS -->
+        <div id="viewInvest" class="hidden">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3>Nubanco 🟣</h3>
+                <p>
+                  Invista e receba <b>1% de rendimento</b> com <b>juros compostos</b>.
+                  <br>
+                  Rendimento: <b>a cada 5 minutos</b> com o jogo ligado.
+                </p>
+              </div>
+              <div class="tag">Rende 1%/5min</div>
+            </div>
+
+            <div class="stats" style="margin:0;">
+              <div class="stat">
+                <div class="label">Saldo investido</div>
+                <div class="value" id="nuBalance">R$ 0</div>
+              </div>
+              <div class="stat">
+                <div class="label">Próximo rendimento em</div>
+                <div class="value" id="nuCountdown">05:00</div>
+              </div>
+              <div class="stat">
+                <div class="label">Taxa</div>
+                <div class="value">1% / 5 min</div>
+              </div>
+              <div class="stat">
+                <div class="label">Último rendimento</div>
+                <div class="value" id="nuLastYield">—</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <input class="input" id="nuAmount" type="number" min="1" step="1" placeholder="Valor (ex: 1000)" />
+            </div>
+
+            <div class="row">
+              <button class="btn bank" id="nuInvestBtn">Investir</button>
+              <button class="btn bank" id="nuWithdrawBtn">Resgatar</button>
+            </div>
+
+            <div class="hint">
+              <span id="nuMsg">Digite um valor e clique em Investir ou Resgatar.</span>
+              <span class="pill bad" id="nuPill">Aguardando</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA: IMPOSTOS -->
+        <div id="viewImpostos" class="hidden">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3>Imposto de Renda 🧾</h3>
+                <p>
+                  A cada <b>5 minutos</b>, o jogo calcula imposto sobre seus <b>ganhos do período</b> (cliques + renda + juros).
+                  <br>
+                  Você pode <b>pagar</b> ou <b>sonegar</b> (70% sucesso / 30% multa de 25%).
+                </p>
+              </div>
+              <div class="tag" id="taxTag">A cada 5 min</div>
+            </div>
+
+            <div class="stats" style="margin:0;">
+              <div class="stat">
+                <div class="label">Total devido</div>
+                <div class="value" id="taxDue">R$ 0</div>
+              </div>
+              <div class="stat">
+                <div class="label">Faturas pendentes</div>
+                <div class="value" id="taxBills">0</div>
+              </div>
+              <div class="stat">
+                <div class="label">Próxima cobrança em</div>
+                <div class="value" id="taxCountdown">05:00</div>
+              </div>
+              <div class="stat">
+                <div class="label">Última ação</div>
+                <div class="value" id="taxLastAction">—</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn tax" id="taxPayBtn" disabled>Pagar impostos</button>
+              <button class="btn sell" id="taxEvadeBtn" disabled>Sonegar 😈</button>
+            </div>
+
+            <div class="hint">
+              <span id="taxMsg">Sem impostos pendentes no momento.</span>
+              <span class="pill bad" id="taxPill">Ok</span>
+            </div>
+
+            <div class="card" style="margin-top:10px;">
+              <div class="mini"><span>Alíquota do imposto</span> <b id="taxRateInfo">12%</b></div>
+              <div class="mini"><span>Máximo de faturas</span> <b>3</b></div>
+              <div class="mini"><span>Multa por “atraso automático”</span> <b>+15% da fatura removida</b></div>
+              <div class="mini"><span>Chance de sonegar</span> <b>70% sucesso / 30% multa +25%</b></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Painel lateral -->
+      <aside class="panel side">
+        <h2>Resumo</h2>
+        <div class="box">
+          <div class="mini"><span>Próximo upgrade (clique)</span> <b id="upgradeCost">R$ 200</b></div>
+          <div class="mini"><span>Falta p/ upgrade</span> <b id="upgradeMissing">R$ 200</b></div>
+
+          <div class="mini"><span>Próximo prestígio custa</span> <b id="prestigeCost">R$ 1.000.000</b></div>
+          <div class="mini"><span>Falta p/ prestígio</span> <b id="prestigeMissing">R$ 1.000.000</b></div>
+
+          <div class="mini"><span>Renda por segundo total</span> <b id="totalRps">R$ 0/s</b></div>
+          <div class="mini"><span>Investido (Nubanco)</span> <b id="nuSummary">R$ 0</b></div>
+          <div class="mini"><span>Impostos devidos</span> <b id="taxSummary">R$ 0</b></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <span>Autosave: 2s • R$/s: 1s • Nubanco: 1%/5min • Imposto: 5min</span>
+      <span>Dica: deixar imposto acumular dá ruim 😈</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // ESTADO DO JOGO
+    // =========================
+    let money = 0;
+    let clicks = 0;
+
+    // clique (base)
+    let perClickBase = 1;
+    let upgrades = 0;
+    let upgradeCost = 200;
+
+    // prestígio
+    let prestige = 0;
+
+    // stats
+    let timePlayedSeconds = 0;
+    let lifetimeEarned = 0; // cliques + renda automática + juros
+    let lastTimeTickMs = Date.now();
+
+    // empresa: mercearia
+    const MERCEARIA_BUY_COST = 2000;
+    const MERCEARIA_BASE_INCOME = 3;
+    const MERCEARIA_MAX_INCOME = 10;
+    const MERCEARIA_UPGRADE_START_COST = 3000;
+    const MERCEARIA_UPGRADE_STEP_COST  = 2000;
+
+    let merceariaOwned = false;
+    let merceariaIncomeBase = 0;
+    let merceariaUpgradeCost = MERCEARIA_UPGRADE_START_COST;
+
+    let merceariaInvested = 0;
+    const MERCEARIA_SELL_REFUND_RATE = 0.50;
+
+    // investimentos: Nubanco
+    let nuBalance = 0;
+    const NU_RATE = 0.01;                 // 1%
+    const NU_INTERVAL_MS = 5 * 60 * 1000; // 5 min
+    let nuElapsedMs = 0;
+    let nuLastYield = 0;
+
+    // =========================
+    // IMPOSTOS (NOVO)
+    // =========================
+    const TAX_RATE = 0.12;                 // 12% dos ganhos do período
+    const TAX_INTERVAL_MS = 5 * 60 * 1000; // 5 min
+    const TAX_MAX_BILLS = 3;
+
+    const TAX_AUTO_OVERDUE_FINE_RATE = 0.15; // 15% da fatura removida quando excede limite
+    const TAX_EVADE_SUCCESS = 0.70;          // 70%
+    const TAX_EVADE_FINE_RATE = 0.25;        // +25% se for pego
+
+    let taxElapsedMs = 0;
+    let earningsSinceLastTax = 0; // ganhos do período (clique + renda + juros)
+    let taxBills = [];            // faturas pendentes (valores em R$)
+    let taxLastAction = "";       // texto
+
+    // config
+    const MAX_PER_CLICK_BASE = 2000;
+    const PRESTIGE_BASE_COST = 1_000_000;
+    const PRESTIGE_BONUS_PER_LEVEL = 0.25;
+
+    // =========================
+    // ELEMENTOS
+    // =========================
+    const moneyEl = document.getElementById("money");
+    const earnPerClickEl = document.getElementById("earnPerClick");
+    const earnPerSecEl = document.getElementById("earnPerSec");
+    const clicksEl = document.getElementById("clicks");
+    const upgradesEl = document.getElementById("upgrades");
+
+    const prestigeLevelEl = document.getElementById("prestigeLevel");
+    const prestigeBonusEl = document.getElementById("prestigeBonus");
+
+    const timePlayedEl = document.getElementById("timePlayed");
+    const lifetimeEarnedEl = document.getElementById("lifetimeEarned");
+
+    const clickBtn = document.getElementById("clickBtn");
+    const upgradeBtn = document.getElementById("upgradeBtn");
+    const prestigeBtn = document.getElementById("prestigeBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const msgText = document.getElementById("msgText");
+    const statusPill = document.getElementById("statusPill");
+
+    const upgradeCostEl = document.getElementById("upgradeCost");
+    const upgradeMissingEl = document.getElementById("upgradeMissing");
+
+    const prestigeCostEl = document.getElementById("prestigeCost");
+    const prestigeMissingEl = document.getElementById("prestigeMissing");
+
+    const maxClickEl = document.getElementById("maxClick");
+    const totalRpsEl = document.getElementById("totalRps");
+    const nuSummaryEl = document.getElementById("nuSummary");
+
+    // tabs
+    const tabClick = document.getElementById("tabClick");
+    const tabEmpresas = document.getElementById("tabEmpresas");
+    const tabInvest = document.getElementById("tabInvest");
+    const tabImpostos = document.getElementById("tabImpostos");
+
+    const viewClick = document.getElementById("viewClick");
+    const viewEmpresas = document.getElementById("viewEmpresas");
+    const viewInvest = document.getElementById("viewInvest");
+    const viewImpostos = document.getElementById("viewImpostos");
+
+    // empresa UI
+    const merceariaTag = document.getElementById("merceariaTag");
+    const merceariaBuyCostEl = document.getElementById("merceariaBuyCost");
+    const merceariaIncomeEl = document.getElementById("merceariaIncome");
+    const merceariaUpgradeInfoEl = document.getElementById("merceariaUpgradeInfo");
+    const merceariaUpgradeCostEl = document.getElementById("merceariaUpgradeCost");
+    const merceariaInvestedEl = document.getElementById("merceariaInvested");
+    const merceariaSellValueEl = document.getElementById("merceariaSellValue");
+
+    const buyMerceariaBtn = document.getElementById("buyMerceariaBtn");
+    const upgradeMerceariaBtn = document.getElementById("upgradeMerceariaBtn");
+    const sellMerceariaBtn = document.getElementById("sellMerceariaBtn");
+
+    const empresaMsg = document.getElementById("empresaMsg");
+    const empresaPill = document.getElementById("empresaPill");
+
+    // Nubanco UI
+    const nuBalanceEl = document.getElementById("nuBalance");
+    const nuCountdownEl = document.getElementById("nuCountdown");
+    const nuLastYieldEl = document.getElementById("nuLastYield");
+    const nuAmountEl = document.getElementById("nuAmount");
+    const nuInvestBtn = document.getElementById("nuInvestBtn");
+    const nuWithdrawBtn = document.getElementById("nuWithdrawBtn");
+    const nuMsg = document.getElementById("nuMsg");
+    const nuPill = document.getElementById("nuPill");
+
+    // Impostos UI
+    const taxDueEl = document.getElementById("taxDue");
+    const taxBillsEl = document.getElementById("taxBills");
+    const taxCountdownEl = document.getElementById("taxCountdown");
+    const taxLastActionEl = document.getElementById("taxLastAction");
+    const taxPayBtn = document.getElementById("taxPayBtn");
+    const taxEvadeBtn = document.getElementById("taxEvadeBtn");
+    const taxMsg = document.getElementById("taxMsg");
+    const taxPill = document.getElementById("taxPill");
+    const taxSummaryEl = document.getElementById("taxSummary");
+    const taxRateInfoEl = document.getElementById("taxRateInfo");
+
+    // =========================
+    // HELPERS
+    // =========================
+    const fmtBRL = (n) => "R$ " + Number(n).toLocaleString("pt-BR");
+    const clamp = (n, a, b) => Math.min(Math.max(n, a), b);
+
+    function fmtTimeHHMMSS(totalSeconds) {
+      totalSeconds = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      const pad = (x) => String(x).padStart(2, "0");
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    function fmtMMSS(ms) {
+      ms = Math.max(0, Math.floor(ms));
+      const totalSec = Math.ceil(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      const pad = (x) => String(x).padStart(2, "0");
+      return `${pad(m)}:${pad(s)}`;
+    }
+
+    function getPrestigeMultiplier() {
+      return 1 + (prestige * PRESTIGE_BONUS_PER_LEVEL);
+    }
+    function getEarnPerClick() {
+      return Math.round(perClickBase * getPrestigeMultiplier());
+    }
+    function getPrestigeCost() {
+      return PRESTIGE_BASE_COST * (2 ** prestige);
+    }
+    function getTotalIncomePerSec() {
+      const base = merceariaOwned ? merceariaIncomeBase : 0;
+      return Math.round(base * getPrestigeMultiplier());
+    }
+    function getMerceariaSellValue() {
+      return Math.floor(merceariaInvested * MERCEARIA_SELL_REFUND_RATE);
+    }
+
+    function getTaxDueTotal() {
+      return taxBills.reduce((a,b) => a + b, 0);
+    }
+
+    function floatText(text, x, y, kind = "click") {
+      const el = document.createElement("div");
+      el.className =
+        kind === "tick" ? "float tick" :
+        kind === "juros" ? "float juros" :
+        kind === "tax" ? "float tax" :
+        kind === "taxbad" ? "float taxbad" :
+        "float";
+      el.textContent = text;
+      el.style.left = (x + 10) + "px";
+      el.style.top  = (y - 10) + "px";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+    function floatNearMoney(text, kind = "tick") {
+      const rect = moneyEl.getBoundingClientRect();
+      const x = rect.left + rect.width * 0.6 + (Math.random() * 30 - 15);
+      const y = rect.top + rect.height * 0.7 + (Math.random() * 16 - 8);
+      floatText(text, x, y, kind);
+    }
+
+    function setTab(which) {
+      const isClick = which === "click";
+      const isEmp = which === "empresas";
+      const isInv = which === "invest";
+      const isTax = which === "impostos";
+
+      tabClick.classList.toggle("active", isClick);
+      tabEmpresas.classList.toggle("active", isEmp);
+      tabInvest.classList.toggle("active", isInv);
+      tabImpostos.classList.toggle("active", isTax);
+
+      viewClick.classList.toggle("hidden", !isClick);
+      viewEmpresas.classList.toggle("hidden", !isEmp);
+      viewInvest.classList.toggle("hidden", !isInv);
+      viewImpostos.classList.toggle("hidden", !isTax);
+    }
+
+    function addEarnings(amount) {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      earningsSinceLastTax += amount;
+      lifetimeEarned += amount;
+    }
+
+    // =========================
+    // UI
+    // =========================
+    function updateEmpresaUI() {
+      merceariaBuyCostEl.textContent = fmtBRL(MERCEARIA_BUY_COST);
+
+      merceariaInvestedEl.textContent = fmtBRL(merceariaInvested);
+      merceariaSellValueEl.textContent = fmtBRL(getMerceariaSellValue());
+
+      if (!merceariaOwned) {
+        merceariaTag.textContent = "Não comprada";
+        merceariaIncomeEl.textContent = fmtBRL(0) + "/s";
+        merceariaUpgradeInfoEl.textContent = "—";
+        merceariaUpgradeCostEl.textContent = "—";
+
+        buyMerceariaBtn.disabled = money < MERCEARIA_BUY_COST;
+        buyMerceariaBtn.textContent = `Comprar Mercearia (${fmtBRL(MERCEARIA_BUY_COST)})`;
+
+        upgradeMerceariaBtn.disabled = true;
+        upgradeMerceariaBtn.textContent = "Upgrade (—)";
+
+        sellMerceariaBtn.disabled = true;
+        sellMerceariaBtn.textContent = "Vender (—)";
+
+        if (money >= MERCEARIA_BUY_COST) {
+          empresaMsg.textContent = "Você já pode comprar a mercearia!";
+          empresaPill.textContent = "Pode comprar";
+          empresaPill.className = "pill ok";
+        } else {
+          empresaMsg.textContent = `Junte ${fmtBRL(MERCEARIA_BUY_COST - money)} para comprar a mercearia.`;
+          empresaPill.textContent = "Bloqueado";
+          empresaPill.className = "pill bad";
+        }
+        return;
+      }
+
+      merceariaTag.textContent = "Comprada";
+      const totalRps = getTotalIncomePerSec();
+      merceariaIncomeEl.textContent = fmtBRL(totalRps) + "/s";
+
+      const atMax = merceariaIncomeBase >= MERCEARIA_MAX_INCOME;
+      merceariaUpgradeInfoEl.textContent = atMax
+        ? `No máximo (base ${fmtBRL(MERCEARIA_MAX_INCOME)}/s)`
+        : `+R$ 1/s (base ${fmtBRL(merceariaIncomeBase)}/s → ${fmtBRL(merceariaIncomeBase + 1)}/s)`;
+
+      merceariaUpgradeCostEl.textContent = atMax ? "—" : fmtBRL(merceariaUpgradeCost);
+
+      buyMerceariaBtn.disabled = true;
+      buyMerceariaBtn.textContent = "Mercearia comprada ✅";
+
+      const canUpgrade = !atMax && money >= merceariaUpgradeCost;
+      upgradeMerceariaBtn.disabled = !canUpgrade;
+      upgradeMerceariaBtn.textContent = atMax ? "Upgrade no máximo" : `Upgrade (${fmtBRL(merceariaUpgradeCost)})`;
+
+      const sellValue = getMerceariaSellValue();
+      sellMerceariaBtn.disabled = false;
+      sellMerceariaBtn.textContent = `Vender (+${fmtBRL(sellValue)})`;
+
+      if (atMax) {
+        empresaMsg.textContent = "Sua mercearia já está no máximo de renda!";
+        empresaPill.textContent = "Máximo";
+        empresaPill.className = "pill ok";
+      } else if (canUpgrade) {
+        empresaMsg.textContent = "Você pode melhorar a mercearia agora!";
+        empresaPill.textContent = "Upgrade!";
+        empresaPill.className = "pill ok";
+      } else {
+        empresaMsg.textContent = `Junte ${fmtBRL(merceariaUpgradeCost - money)} para o upgrade da mercearia.`;
+        empresaPill.textContent = "Juntando…";
+        empresaPill.className = "pill bad";
+      }
+    }
+
+    function updateNubancoUI() {
+      nuBalanceEl.textContent = fmtBRL(nuBalance);
+      nuSummaryEl.textContent = fmtBRL(nuBalance);
+
+      const remaining = NU_INTERVAL_MS - nuElapsedMs;
+      nuCountdownEl.textContent = fmtMMSS(remaining);
+
+      nuLastYieldEl.textContent = nuLastYield > 0 ? fmtBRL(nuLastYield) : "—";
+
+      const amt = Number(nuAmountEl.value);
+      const validAmt = Number.isFinite(amt) && amt > 0;
+
+      nuInvestBtn.disabled = !(validAmt && money >= amt);
+      nuWithdrawBtn.disabled = !(validAmt && nuBalance >= amt);
+
+      if (!validAmt) {
+        nuMsg.textContent = "Digite um valor válido para investir ou resgatar.";
+        nuPill.textContent = "Aguardando";
+        nuPill.className = "pill bad";
+      } else if (money < amt && nuBalance < amt) {
+        nuMsg.textContent = "Você não tem dinheiro para investir nem saldo para resgatar esse valor.";
+        nuPill.textContent = "Sem saldo";
+        nuPill.className = "pill bad";
+      } else if (money >= amt) {
+        nuMsg.textContent = "Você pode investir esse valor no Nubanco.";
+        nuPill.textContent = "Pode investir";
+        nuPill.className = "pill ok";
+      } else if (nuBalance >= amt) {
+        nuMsg.textContent = "Você pode resgatar esse valor do Nubanco.";
+        nuPill.textContent = "Pode resgatar";
+        nuPill.className = "pill ok";
+      }
+    }
+
+    function updateTaxUI() {
+      taxRateInfoEl.textContent = Math.round(TAX_RATE * 100) + "%";
+
+      const due = getTaxDueTotal();
+      taxDueEl.textContent = fmtBRL(due);
+      taxBillsEl.textContent = String(taxBills.length);
+
+      const remaining = TAX_INTERVAL_MS - taxElapsedMs;
+      taxCountdownEl.textContent = fmtMMSS(remaining);
+
+      taxLastActionEl.textContent = taxLastAction ? taxLastAction : "—";
+
+      const hasDue = due > 0;
+      taxPayBtn.disabled = !hasDue || money <= 0;
+      taxEvadeBtn.disabled = !hasDue;
+
+      taxSummaryEl.textContent = fmtBRL(due);
+
+      if (!hasDue) {
+        taxMsg.textContent = "Sem impostos pendentes no momento.";
+        taxPill.textContent = "Ok";
+        taxPill.className = "pill ok";
+      } else if (money >= due) {
+        taxMsg.textContent = `Você tem ${taxBills.length} fatura(s). Pode pagar agora ou tentar sonegar.`;
+        taxPill.textContent = "Pendente";
+        taxPill.className = "pill gold";
+      } else {
+        taxMsg.textContent = `Imposto pendente: ${fmtBRL(due)}. Você não tem tudo agora (pode pagar parcial).`;
+        taxPill.textContent = "Devendo";
+        taxPill.className = "pill bad";
+      }
+    }
+
+    function updateUI() {
+      const mult = getPrestigeMultiplier();
+      const earn = getEarnPerClick();
+      const pCost = getPrestigeCost();
+      const totalRps = getTotalIncomePerSec();
+
+      moneyEl.textContent = fmtBRL(money);
+      earnPerClickEl.textContent = fmtBRL(earn);
+      earnPerSecEl.textContent = fmtBRL(totalRps) + "/s";
+
+      clicksEl.textContent = clicks.toLocaleString("pt-BR");
+      upgradesEl.textContent = upgrades.toLocaleString("pt-BR");
+
+      prestigeLevelEl.textContent = prestige.toLocaleString("pt-BR");
+      prestigeBonusEl.textContent = "x" + mult.toFixed(2);
+
+      timePlayedEl.textContent = fmtTimeHHMMSS(timePlayedSeconds);
+      lifetimeEarnedEl.textContent = fmtBRL(lifetimeEarned);
+
+      clickBtn.textContent = `CLICAR (+${fmtBRL(earn)})`;
+      maxClickEl.textContent = fmtBRL(MAX_PER_CLICK_BASE);
+
+      const reachedMaxBase = perClickBase >= MAX_PER_CLICK_BASE;
+      const canBuyUpgrade = money >= upgradeCost && !reachedMaxBase;
+
+      upgradeBtn.disabled = !canBuyUpgrade;
+      upgradeBtn.textContent = reachedMaxBase
+        ? `Upgrade no máximo (base ${fmtBRL(MAX_PER_CLICK_BASE)})`
+        : `Comprar Upgrade (${fmtBRL(upgradeCost)}) → dobra base`;
+
+      const canPrestige = money >= pCost;
+      prestigeBtn.disabled = !canPrestige;
+      prestigeBtn.textContent = canPrestige
+        ? `PRESTÍGIO (${fmtBRL(pCost)}) → +25% bônus`
+        : `Prestígio (${fmtBRL(pCost)})`;
+
+      upgradeCostEl.textContent = fmtBRL(upgradeCost);
+      upgradeMissingEl.textContent = fmtBRL(Math.max(0, upgradeCost - money));
+
+      prestigeCostEl.textContent = fmtBRL(pCost);
+      prestigeMissingEl.textContent = fmtBRL(Math.max(0, pCost - money));
+
+      totalRpsEl.textContent = fmtBRL(totalRps) + "/s";
+
+      if (canPrestige) {
+        msgText.textContent = "🔥 Prestígio disponível! Você reseta progresso e ganha bônus permanente.";
+        statusPill.textContent = "Prestígio!";
+        statusPill.className = "pill gold";
+      } else if (reachedMaxBase) {
+        msgText.textContent = "Você atingiu o máximo base do clique. Use empresas, investimentos e… pague impostos 😅";
+        statusPill.textContent = "Máx. base";
+        statusPill.className = "pill ok";
+      } else if (money >= upgradeCost) {
+        msgText.textContent = "Você pode comprar um upgrade de clique agora!";
+        statusPill.textContent = "Upgrade!";
+        statusPill.className = "pill ok";
+      } else {
+        msgText.textContent = "Junte dinheiro (empresas dão R$/s, Nubanco rende, e impostos cobram a cada 5 min).";
+        statusPill.textContent = "Juntando…";
+        statusPill.className = "pill bad";
+      }
+
+      updateEmpresaUI();
+      updateNubancoUI();
+      updateTaxUI();
+    }
+
+    // =========================
+    // SAVE / LOAD
+    // =========================
+    function saveGame() {
+      const gameData = {
+        money, clicks,
+        perClickBase, upgrades, upgradeCost,
+        prestige,
+
+        timePlayedSeconds, lifetimeEarned, lastTimeTickMs,
+
+        merceariaOwned, merceariaIncomeBase, merceariaUpgradeCost, merceariaInvested,
+
+        nuBalance, nuElapsedMs, nuLastYield,
+
+        taxElapsedMs, earningsSinceLastTax, taxBills, taxLastAction
+      };
+      localStorage.setItem("clickerSave", JSON.stringify(gameData));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem("clickerSave");
+      if (!saved) return;
+
+      try {
+        const d = JSON.parse(saved);
+
+        money = Number(d.money) || 0;
+        clicks = Number(d.clicks) || 0;
+
+        perClickBase = Number(d.perClickBase) || 1;
+        upgrades = Number(d.upgrades) || 0;
+        upgradeCost = Number(d.upgradeCost) || 200;
+
+        prestige = Number(d.prestige) || 0;
+
+        timePlayedSeconds = Number(d.timePlayedSeconds) || 0;
+        lifetimeEarned = Number(d.lifetimeEarned) || 0;
+        lastTimeTickMs = Number(d.lastTimeTickMs) || Date.now();
+
+        merceariaOwned = Boolean(d.merceariaOwned);
+        merceariaIncomeBase = Number(d.merceariaIncomeBase) || 0;
+        merceariaUpgradeCost = Number(d.merceariaUpgradeCost) || MERCEARIA_UPGRADE_START_COST;
+        merceariaInvested = Number(d.merceariaInvested) || 0;
+
+        nuBalance = Number(d.nuBalance) || 0;
+        nuElapsedMs = Number(d.nuElapsedMs) || 0;
+        nuLastYield = Number(d.nuLastYield) || 0;
+
+        taxElapsedMs = Number(d.taxElapsedMs) || 0;
+        earningsSinceLastTax = Number(d.earningsSinceLastTax) || 0;
+        taxBills = Array.isArray(d.taxBills) ? d.taxBills.map(x => Number(x) || 0).filter(x => x > 0) : [];
+        taxBills = taxBills.slice(0, TAX_MAX_BILLS);
+        taxLastAction = String(d.taxLastAction || "");
+
+        perClickBase = Math.min(perClickBase, MAX_PER_CLICK_BASE);
+
+        if (merceariaOwned) {
+          merceariaIncomeBase = Math.min(Math.max(merceariaIncomeBase, MERCEARIA_BASE_INCOME), MERCEARIA_MAX_INCOME);
+          if (merceariaInvested <= 0) merceariaInvested = MERCEARIA_BUY_COST;
+        } else {
+          merceariaIncomeBase = 0;
+        }
+
+        nuBalance = Math.max(0, nuBalance);
+        nuElapsedMs = clamp(nuElapsedMs, 0, NU_INTERVAL_MS);
+        taxElapsedMs = clamp(taxElapsedMs, 0, TAX_INTERVAL_MS);
+        earningsSinceLastTax = Math.max(0, earningsSinceLastTax);
+
+      } catch {
+        // ignora save corrompido
+      }
+    }
+
+    // =========================
+    // EVENTOS (TABS)
+    // =========================
+    tabClick.addEventListener("click", () => setTab("click"));
+    tabEmpresas.addEventListener("click", () => setTab("empresas"));
+    tabInvest.addEventListener("click", () => setTab("invest"));
+    tabImpostos.addEventListener("click", () => setTab("impostos"));
+
+    // =========================
+    // CLIQUE
+    // =========================
+    clickBtn.addEventListener("click", (e) => {
+      const earn = getEarnPerClick();
+      money += earn;
+      addEarnings(earn);
+      clicks += 1;
+      floatText("+" + fmtBRL(earn), e.clientX, e.clientY, "click");
+      updateUI();
+    });
+
+    upgradeBtn.addEventListener("click", () => {
+      if (money < upgradeCost) return;
+      if (perClickBase >= MAX_PER_CLICK_BASE) return;
+
+      money -= upgradeCost;
+      upgrades += 1;
+
+      perClickBase = Math.min(perClickBase * 2, MAX_PER_CLICK_BASE);
+      upgradeCost *= 2;
+
+      updateUI();
+    });
+
+    prestigeBtn.addEventListener("click", () => {
+      const cost = getPrestigeCost();
+      if (money < cost) return;
+
+      const nextMult = 1 + ((prestige + 1) * PRESTIGE_BONUS_PER_LEVEL);
+      const ok = confirm(
+        `Fazer PRESTÍGIO?\n\n` +
+        `Você vai RESETAR (dinheiro, upgrades, empresas).\n` +
+        `Mantém: tempo jogado, total na vida, investimentos, e impostos pendentes.\n\n` +
+        `Bônus atual: x${getPrestigeMultiplier().toFixed(2)}\n` +
+        `Bônus após prestígio: x${nextMult.toFixed(2)}\n\n` +
+        `Custo: ${fmtBRL(cost)}`
+      );
+      if (!ok) return;
+
+      prestige += 1;
+
+      money = 0;
+      clicks = 0;
+
+      perClickBase = 1;
+      upgrades = 0;
+      upgradeCost = 200;
+
+      // reseta empresas
+      merceariaOwned = false;
+      merceariaIncomeBase = 0;
+      merceariaUpgradeCost = MERCEARIA_UPGRADE_START_COST;
+      merceariaInvested = 0;
+
+      saveGame();
+      updateUI();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      const ok = confirm("Tem certeza que quer resetar? Isso zera TUDO (inclusive impostos e investimentos).");
+      if (!ok) return;
+
+      money = 0; clicks = 0;
+      perClickBase = 1; upgrades = 0; upgradeCost = 200;
+      prestige = 0;
+
+      timePlayedSeconds = 0; lifetimeEarned = 0; lastTimeTickMs = Date.now();
+
+      merceariaOwned = false; merceariaIncomeBase = 0; merceariaUpgradeCost = MERCEARIA_UPGRADE_START_COST; merceariaInvested = 0;
+
+      nuBalance = 0; nuElapsedMs = 0; nuLastYield = 0;
+
+      taxElapsedMs = 0; earningsSinceLastTax = 0; taxBills = []; taxLastAction = "";
+
+      saveGame();
+      updateUI();
+    });
+
+    // =========================
+    // EMPRESAS
+    // =========================
+    buyMerceariaBtn.addEventListener("click", () => {
+      if (merceariaOwned) return;
+      if (money < MERCEARIA_BUY_COST) return;
+
+      money -= MERCEARIA_BUY_COST;
+      merceariaOwned = true;
+      merceariaIncomeBase = MERCEARIA_BASE_INCOME;
+      merceariaUpgradeCost = MERCEARIA_UPGRADE_START_COST;
+      merceariaInvested = MERCEARIA_BUY_COST;
+
+      updateUI();
+    });
+
+    upgradeMerceariaBtn.addEventListener("click", () => {
+      if (!merceariaOwned) return;
+      if (merceariaIncomeBase >= MERCEARIA_MAX_INCOME) return;
+      if (money < merceariaUpgradeCost) return;
+
+      money -= merceariaUpgradeCost;
+      merceariaInvested += merceariaUpgradeCost;
+
+      merceariaIncomeBase = Math.min(merceariaIncomeBase + 1, MERCEARIA_MAX_INCOME);
+      merceariaUpgradeCost += MERCEARIA_UPGRADE_STEP_COST;
+
+      updateUI();
+    });
+
+    sellMerceariaBtn.addEventListener("click", () => {
+      if (!merceariaOwned) return;
+
+      const sellValue = getMerceariaSellValue();
+      const ok = confirm(
+        `Vender Mercearia?\n\n` +
+        `Investido: ${fmtBRL(merceariaInvested)}\n` +
+        `Você recebe: ${fmtBRL(sellValue)} (50%)\n\n` +
+        `Isso remove a renda por segundo e zera a mercearia.`
+      );
+      if (!ok) return;
+
+      money += sellValue;
+
+      merceariaOwned = false;
+      merceariaIncomeBase = 0;
+      merceariaUpgradeCost = MERCEARIA_UPGRADE_START_COST;
+      merceariaInvested = 0;
+
+      updateUI();
+    });
+
+    // =========================
+    // NUBANCO
+    // =========================
+    nuAmountEl.addEventListener("input", () => updateNubancoUI());
+
+    nuInvestBtn.addEventListener("click", () => {
+      const amt = Number(nuAmountEl.value);
+      if (!Number.isFinite(amt) || amt <= 0) return;
+      if (money < amt) return;
+
+      money -= amt;
+      nuBalance += amt;
+
+      nuMsg.textContent = `Investido ${fmtBRL(amt)} no Nubanco.`;
+      nuPill.textContent = "Investiu!";
+      nuPill.className = "pill ok";
+
+      updateUI();
+    });
+
+    nuWithdrawBtn.addEventListener("click", () => {
+      const amt = Number(nuAmountEl.value);
+      if (!Number.isFinite(amt) || amt <= 0) return;
+      if (nuBalance < amt) return;
+
+      nuBalance -= amt;
+      money += amt;
+
+      nuMsg.textContent = `Resgatado ${fmtBRL(amt)} do Nubanco.`;
+      nuPill.textContent = "Resgatou!";
+      nuPill.className = "pill ok";
+
+      updateUI();
+    });
+
+    // =========================
+    // IMPOSTOS
+    // =========================
+    function issueTaxBill() {
+      // imposto do período baseado nos ganhos reais desde a última cobrança
+      const tax = Math.floor(earningsSinceLastTax * TAX_RATE);
+
+      // reseta ganhos do período, mesmo se tax=0
+      earningsSinceLastTax = 0;
+
+      if (tax <= 0) return;
+
+      taxBills.push(tax);
+
+      // não deixa acumular muito: máximo 3 faturas
+      if (taxBills.length > TAX_MAX_BILLS) {
+        const removed = taxBills.shift(); // remove a mais antiga
+        const fine = Math.floor(removed * TAX_AUTO_OVERDUE_FINE_RATE);
+        taxBills[0] = (taxBills[0] || 0) + fine; // joga multa na próxima fatura
+        taxLastAction = `Atraso automático: multa ${fmtBRL(fine)} (limite de faturas)`;
+        floatNearMoney("-" + fmtBRL(fine) + " (multa)", "taxbad");
+      } else {
+        taxLastAction = `Nova fatura gerada: ${fmtBRL(tax)}`;
+        floatNearMoney("+" + fmtBRL(tax) + " (imposto)", "tax");
+      }
+    }
+
+    function payTaxes() {
+      let due = getTaxDueTotal();
+      if (due <= 0) return;
+
+      // pagamento pode ser parcial (se não tiver dinheiro)
+      const pay = Math.min(money, due);
+      if (pay <= 0) return;
+
+      money -= pay;
+
+      // consome faturas na ordem
+      let remainingToPay = pay;
+      while (taxBills.length > 0 && remainingToPay > 0) {
+        const bill = taxBills[0];
+        if (remainingToPay >= bill) {
+          remainingToPay -= bill;
+          taxBills.shift();
+        } else {
+          taxBills[0] = bill - remainingToPay;
+          remainingToPay = 0;
+        }
+      }
+
+      const left = getTaxDueTotal();
+      taxLastAction = left <= 0
+        ? `Pagou tudo: ${fmtBRL(pay)}`
+        : `Pagou parcial: ${fmtBRL(pay)} (resta ${fmtBRL(left)})`;
+
+      floatNearMoney("-" + fmtBRL(pay) + " (imposto)", "taxbad");
+      updateUI();
+    }
+
+    function evadeTaxes() {
+      const due = getTaxDueTotal();
+      if (due <= 0) return;
+
+      const ok = confirm(
+        `Sonegar imposto?\n\n` +
+        `Valor devido: ${fmtBRL(due)}\n\n` +
+        `Chance de sucesso: 70%\n` +
+        `Se for pego: multa +25% (total = 125% do devido)\n`
+      );
+      if (!ok) return;
+
+      const roll = Math.random();
+      if (roll <= TAX_EVADE_SUCCESS) {
+        taxBills = [];
+        taxLastAction = `Sonegou com sucesso 😈 (economizou ${fmtBRL(due)})`;
+        floatNearMoney("SONEGOU 😈", "tax");
+      } else {
+        const fine = Math.floor(due * TAX_EVADE_FINE_RATE);
+        const total = due + fine;
+
+        // tenta cobrar imediatamente (pode ser parcial)
+        const paid = Math.min(money, total);
+        money -= paid;
+
+        const still = total - paid;
+        taxBills = still > 0 ? [still] : [];
+
+        taxLastAction = still > 0
+          ? `Pegaram você! Pagou ${fmtBRL(paid)} e ficou devendo ${fmtBRL(still)}`
+          : `Pegaram você! Pagou ${fmtBRL(total)} (imposto + multa)`;
+
+        floatNearMoney("-" + fmtBRL(paid) + " (multa)", "taxbad");
+      }
+
+      updateUI();
+    }
+
+    taxPayBtn.addEventListener("click", payTaxes);
+    taxEvadeBtn.addEventListener("click", evadeTaxes);
+
+    // =========================
+    // TEMPO + RENDA + JUROS + IMPOSTO
+    // =========================
+    function applyNubancoYieldCycles(cycles) {
+      for (let i = 0; i < cycles; i++) {
+        if (nuBalance <= 0) break;
+        const before = nuBalance;
+        const after = before * (1 + NU_RATE);
+        const gain = after - before;
+
+        nuBalance = after;
+        nuLastYield = gain;
+
+        // ganho do período (entra no IR)
+        addEarnings(gain);
+
+        floatNearMoney("+" + fmtBRL(gain) + " (juros)", "juros");
+      }
+    }
+
+    function tickAll() {
+      const now = Date.now();
+      const deltaMsRaw = now - lastTimeTickMs;
+
+      // segurança contra salto de relógio / travadas
+      const deltaMs = Math.max(0, Math.min(deltaMsRaw, 10_000));
+      lastTimeTickMs = now;
+
+      const deltaSec = Math.floor(deltaMs / 1000);
+      if (deltaSec > 0) timePlayedSeconds += deltaSec;
+
+      // renda automática (empresa) 1x por segundo
+      const rps = getTotalIncomePerSec();
+      if (rps > 0) {
+        money += rps;
+        addEarnings(rps);
+        floatNearMoney("+" + fmtBRL(rps) + "/s", "tick");
+      }
+
+      // juros Nubanco
+      nuElapsedMs += deltaMs;
+      if (nuElapsedMs >= NU_INTERVAL_MS) {
+        const cycles = Math.floor(nuElapsedMs / NU_INTERVAL_MS);
+        nuElapsedMs = nuElapsedMs % NU_INTERVAL_MS;
+        applyNubancoYieldCycles(cycles);
+      }
+
+      // impostos (gera fatura a cada 5 min)
+      taxElapsedMs += deltaMs;
+      if (taxElapsedMs >= TAX_INTERVAL_MS) {
+        const cycles = Math.floor(taxElapsedMs / TAX_INTERVAL_MS);
+        taxElapsedMs = taxElapsedMs % TAX_INTERVAL_MS;
+
+        // se tiver ficado muito tempo travado, gera múltiplas faturas (mas sempre limitando)
+        for (let i = 0; i < cycles; i++) issueTaxBill();
+      }
+
+      updateUI();
+    }
+
+    // =========================
+    // INICIALIZAÇÃO
+    // =========================
+    loadGame();
+    setTab("click");
+    updateUI();
+
+    setInterval(saveGame, 2000);
+    setInterval(tickAll, 1000);
+  </script>
+</body>
+</html>
